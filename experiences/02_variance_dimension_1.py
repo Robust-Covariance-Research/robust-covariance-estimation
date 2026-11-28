@@ -1,7 +1,5 @@
 """Deuxième expérience  la variance en dimension 1"""
-from pathlib import Path
 import numpy as np
-import matplotlib.pyplot as plt
 
 
 def simuler(rng, loi, n):
@@ -22,8 +20,8 @@ def variance_blocs(x, k=10):
     return float(np.median([np.var(bloc, ddof=1) for bloc in blocs]))
 
 
-def experience(loi, n=200, repetitions=300, k=10):
-    rng = np.random.default_rng(2026)
+def experience(loi, n=200, repetitions=300, k=10, graine=2026):
+    rng = np.random.default_rng(graine)
     erreurs = {"Variance classique": [], "Médiane des variances": []}
     for _ in range(repetitions):
         x = simuler(rng, loi, n)
@@ -33,7 +31,6 @@ def experience(loi, n=200, repetitions=300, k=10):
 
 
 def main():
-    fig, ax = plt.subplots(figsize=(8, 5))
     for loi in ("Normale", "Student t5", "Student t3"):
         erreurs = experience(loi)
         print("\n" + loi + "   vraie variance = 1")
@@ -41,16 +38,6 @@ def main():
             rmse = np.sqrt(np.mean(e**2))
             q95 = np.quantile(np.abs(e), 0.95)
             print(f"{methode:23s} RMSE {rmse:.3f}   erreur 95 % {q95:.3f}")
-            q = np.linspace(0.5, 0.99, 50)
-            ax.plot(q, np.quantile(np.abs(e), q), label=f"{loi}  {methode}")
-    ax.set(xlabel="Quantile", ylabel="Erreur absolue de variance", title="Dimension 1  estimation de variance")
-    ax.grid(alpha=0.2)
-    ax.legend(fontsize=7)
-    fig.tight_layout()
-    sortie = Path(__file__).resolve().parent.parent / "resultats"
-    sortie.mkdir(exist_ok=True)
-    fig.savefig(sortie / "variance_dimension_1.png", dpi=150)
-    plt.close(fig)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,5 @@
+-r requirements.txt
+matplotlib>=3.7
+pandas
+jupyterlab
+yfinance

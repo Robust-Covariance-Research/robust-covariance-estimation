@@ -1,12 +1,8 @@
 """Comparer la moyenne classique, Median-of-Means et Catoni en dimension 1."""
 from importlib import import_module
-from pathlib import Path
-import sys
-
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-base = import_module("01_moyenne_dimension_1")
+base = import_module("experiences.01_moyenne_dimension_1" if __package__ else "01_moyenne_dimension_1")
 
 
 def psi_catoni(u):
@@ -43,8 +39,8 @@ def simuler(rng, loi, n):
     raise ValueError("Loi inconnue")
 
 
-def experience(loi, n=200, repetitions=300, k=10, delta=0.05):
-    rng = np.random.default_rng(2026)
+def experience(loi, n=200, repetitions=300, k=10, delta=0.05, graine=2026):
+    rng = np.random.default_rng(graine)
     # Dans les simulations on connaît la variance, elle vaut 1.
     # Ce choix d'alpha est un premier réglage, pas une méthode adaptative.
     alpha = np.sqrt(2 * np.log(2 / delta) / n)
