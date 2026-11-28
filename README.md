@@ -88,6 +88,18 @@ norme opérateur donne la plus grande valeur singulière de l'écart. Le noteboo
 affiche aussi les erreurs relatives à la norme de la matrice cible. L'exemple
 yfinance utilise la covariance empirique comme référence sur des rendements réels.
 
+## Premiers graphiques
+
+On a regroupé les six premiers plots dans [nos graphiques commentés](docs/RESULTATS_GRAPHIQUES.md). On regarde les erreurs sur la moyenne, la variance et la covariance, puis le risque du portefeuille et la stabilité des poids.
+
+![Erreur de covariance en dimension 2](docs/figures/04_covariance_frobenius.svg)
+
+![Stabilité des poids du portefeuille](docs/figures/06_stabilite_poids.svg)
+
+Pour les refaire en PNG ou en SVG, il suffit de lancer `python scripts/generer_graphiques.py` après avoir installé `requirements-notebook.txt`.
+
+Les tests Python sont également disponibles avec `python -m unittest discover -s tests`.
+
 ## Le lien avec l'optimisation de portefeuille
 
 Pour un portefeuille de poids `w`, le risque dépend de la covariance selon `w.T @ Sigma @ w`.
