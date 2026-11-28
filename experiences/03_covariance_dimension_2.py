@@ -1,8 +1,15 @@
 """Troisième expérience  covariance en dimension 2 et premier lien portefeuille"""
 from pathlib import Path
+import sys
+
 import numpy as np
-import matplotlib.pyplot as plt
 from sklearn.covariance import LedoitWolf
+
+# Permet aussi de lancer directement ce fichier depuis le terminal.
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from norme import norme_frobenius, norme_operateur
 
 # Deux actifs avec une covariance connue pour vérifier nos estimations
 SIGMA = np.array([[1.0, 0.6], [0.6, 1.5]])
@@ -50,45 +57,32 @@ def poids_min_variance(s):
     return np.array([w1, 1 - w1])
 
 
-def experience(loi, n=150, repetitions=120):
-    rng = np.random.default_rng(2026)
+def experience(loi, n=150, repetitions=120, graine=2026):
+    rng = np.random.default_rng(graine)
     resultats = {nom: {"erreur": [], "erreur_spectrale": [], "variance_portefeuille": [], "poids_actif_1": []}
                 for nom in ("Empirique", "Ledoit Wolf", "Troncature spectrale")}
     for _ in range(repetitions):
         x = simuler(rng, loi, n)
         for nom, s in estimateurs(x).items():
             w = poids_min_variance(s)
-            resultats[nom]["erreur"].append(np.linalg.norm(s - SIGMA, ord="fro"))
-            resultats[nom]["erreur_spectrale"].append(np.linalg.norm(s - SIGMA, ord=2))
+            ecart = s - SIGMA
+            resultats[nom]["erreur"].append(norme_frobenius(ecart))
+            resultats[nom]["erreur_spectrale"].append(norme_operateur(ecart))
             resultats[nom]["variance_portefeuille"].append(w @ SIGMA @ w)
             resultats[nom]["poids_actif_1"].append(w[0])
     return resultats
 
 
 def main():
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    lois = ("Normale", "Student t5", "Student t3")
-    erreurs = {nom: [] for nom in ("Empirique", "Ledoit Wolf", "Troncature spectrale")}
-    for loi in lois:
+    for loi in ("Normale", "Student t5", "Student t3"):
         resultat = experience(loi)
         print("\n" + loi)
         for nom, metriques in resultat.items():
             e = np.mean(metriques["erreur"])
             risque = np.mean(metriques["variance_portefeuille"])
-            erreurs[nom].append(e)
             spectrale = np.mean(metriques["erreur_spectrale"])
             stabilite = np.std(metriques["poids_actif_1"])
             print(f"{nom:22s} erreur Frobenius {e:.3f}   spectrale {spectrale:.3f}   variance vraie {risque:.3f}   variation poids {stabilite:.3f}")
-    for nom, valeurs in erreurs.items():
-        ax.plot(lois, valeurs, marker="o", label=nom)
-    ax.set(title="Dimension 2  erreur de covariance", ylabel="Erreur de Frobenius moyenne")
-    ax.grid(alpha=0.2)
-    ax.legend()
-    fig.tight_layout()
-    sortie = Path(__file__).resolve().parent.parent / "resultats"
-    sortie.mkdir(exist_ok=True)
-    fig.savefig(sortie / "covariance_dimension_2.png", dpi=150)
-    plt.close(fig)
 
 
 if __name__ == "__main__":

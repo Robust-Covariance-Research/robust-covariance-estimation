@@ -1,8 +1,11 @@
 # Questions à creuser
 
-Projet avec Thomas
+Enrique Jara Ron et Thomas Degardin
 
-Ce sont les questions qu'on se pose en avançant dans les expériences. On ne cherche pas forcément à y répondre tout de suite.
+Les [premiers résultats](RAPPORT_RESULTATS.md) donnent deux expériences à faire en priorité.
+
+1. Varier le nombre de blocs de MoM et le réglage de Catoni sur les mêmes tirages, pour comparer leur biais, leur RMSE et leur quantile d’erreur à 95 %.
+2. Faire varier le seuil de troncature et la corrélation de la matrice cible, puis vérifier si l’écart entre le classement par erreur de covariance et le classement par risque du portefeuille persiste.
 
 ## Sur la moyenne et la variance
 

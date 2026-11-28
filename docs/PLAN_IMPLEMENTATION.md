@@ -1,6 +1,6 @@
 # Plan d'implémentation
 
-Projet avec Thomas
+Enrique Jara Ron et Thomas Degardin
 
 On part des bases et on ajoute les difficultés petit à petit. Le but est de comprendre les calculs, puis d'explorer plusieurs situations avant de passer aux données réelles.
 

@@ -1,7 +1,5 @@
 """Première expérience : comparer moyenne classique et Median-of-Means en dimension 1."""
-from pathlib import Path
 import numpy as np
-import matplotlib.pyplot as plt
 
 N = 200
 REPETITIONS = 1000
@@ -47,28 +45,6 @@ def afficher_resultats(loi, erreurs):
         print(f"{nom:<20} {rmse:>9.4f} {q95:>15.4f}")
 
 
-def tracer(resultats):
-    fig, ax = plt.subplots(figsize=(8, 5))
-    for loi, erreurs in resultats.items():
-        for nom, e in erreurs.items():
-            niveaux = np.linspace(0.5, 0.99, 50)
-            quantiles = np.quantile(np.abs(e), niveaux)
-            ax.plot(niveaux, quantiles, label=f"{loi} — {nom}")
-    ax.set(xlabel="Quantile", ylabel="Erreur absolue",
-           title="Erreur des estimateurs de moyenne")
-    ax.legend(fontsize=8)
-    ax.grid(alpha=0.2)
-    fig.tight_layout()
-    chemin = Path(__file__).resolve().parent.parent / "resultats"
-    chemin.mkdir(exist_ok=True)
-    fig.savefig(chemin / "comparaison_moyennes.png", dpi=150)
-    plt.close(fig)
-    print("\nGraphique enregistré dans resultats/comparaison_moyennes.png")
-
-
 if __name__ == "__main__":
-    resultats = {}
     for loi in ("Normale", "Student t5"):
-        resultats[loi] = experience(loi)
-        afficher_resultats(loi, resultats[loi])
-    tracer(resultats)
+        afficher_resultats(loi, experience(loi))
