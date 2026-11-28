@@ -52,13 +52,14 @@ def poids_min_variance(s):
 
 def experience(loi, n=150, repetitions=120):
     rng = np.random.default_rng(2026)
-    resultats = {nom: {"erreur": [], "variance_portefeuille": [], "poids_actif_1": []}
+    resultats = {nom: {"erreur": [], "erreur_spectrale": [], "variance_portefeuille": [], "poids_actif_1": []}
                 for nom in ("Empirique", "Ledoit Wolf", "Troncature spectrale")}
     for _ in range(repetitions):
         x = simuler(rng, loi, n)
         for nom, s in estimateurs(x).items():
             w = poids_min_variance(s)
             resultats[nom]["erreur"].append(np.linalg.norm(s - SIGMA, ord="fro"))
+            resultats[nom]["erreur_spectrale"].append(np.linalg.norm(s - SIGMA, ord=2))
             resultats[nom]["variance_portefeuille"].append(w @ SIGMA @ w)
             resultats[nom]["poids_actif_1"].append(w[0])
     return resultats
@@ -75,7 +76,9 @@ def main():
             e = np.mean(metriques["erreur"])
             risque = np.mean(metriques["variance_portefeuille"])
             erreurs[nom].append(e)
-            print(f"{nom:22s} erreur Frobenius {e:.3f}   variance vraie du portefeuille {risque:.3f}")
+            spectrale = np.mean(metriques["erreur_spectrale"])
+            stabilite = np.std(metriques["poids_actif_1"])
+            print(f"{nom:22s} erreur Frobenius {e:.3f}   spectrale {spectrale:.3f}   variance vraie {risque:.3f}   variation poids {stabilite:.3f}")
     for nom, valeurs in erreurs.items():
         ax.plot(lois, valeurs, marker="o", label=nom)
     ax.set(title="Dimension 2  erreur de covariance", ylabel="Erreur de Frobenius moyenne")
