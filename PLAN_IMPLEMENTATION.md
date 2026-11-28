@@ -1,67 +1,47 @@
-# Plan d implémentation
+# Plan d'implémentation
 
 Projet avec Thomas
 
-On avance petit à petit en partant des bases et on essaye surtout de comprendre ce qu on obtient
+On part des bases et on ajoute les difficultés petit à petit. Le but est de comprendre les calculs, puis d'explorer plusieurs situations avant de passer aux données réelles.
 
-## Étape 1  dimension 1
+## 1. Commencer en dimension 1
 
-Moyenne classique puis Median of Means sur des données gaussiennes
+On simule une loi normale, puis des Student t5 et t3. On compare la moyenne classique, Median-of-Means et Catoni.
 
-On ajoute Student t5 puis Student t3 et on fait varier n et le nombre de blocs
+On regarde la RMSE, les quantiles d'erreur et l'effet du nombre de blocs. On étudie ensuite la variance et le rôle de la kurtosis.
 
-On compare RMSE erreur moyenne et quantiles d erreur
+On essaye aussi de retrouver expérimentalement la borne de Median-of-Means. On fait attention à distinguer une borne théorique et ce qu'on observe sur les simulations.
 
-On passe ensuite à la variance et on regarde le rôle de la kurtosis
+## 2. Passer à la covariance en dimension 2
 
-## Étape 2  covariance en dimension 2
+On simule deux actifs avec une covariance connue. On compare la covariance empirique, Ledoit-Wolf et la troncature spectrale de l'article 3, avec un premier réglage simple.
 
-On construit une vraie matrice de covariance et on simule deux actifs corrélés
+On regarde les erreurs de Frobenius et spectrale, les valeurs propres, la stabilité des poids et le risque d'un portefeuille minimum-variance.
 
-On compare covariance empirique Ledoit Wolf et troncature spectrale inspirée de Ke et al
+## 3. Explorer les paramètres
 
-On vérifie la symétrie les valeurs propres et les erreurs Frobenius et spectrale
+On fait varier le nombre d'observations, les corrélations, les distributions et les seuils de troncature. On répète les simulations pour ne pas conclure à partir d'un seul tirage.
 
-On teste différents seuils sans présenter le réglage simple comme la méthode théorique adaptative
+On pourra ensuite comparer des méthodes adaptatives et vérifier les hypothèses de moments des théorèmes.
 
-## Étape 3  explorer plus de situations
+## 4. Aller vers plus d'actifs
 
-Changer la taille des échantillons le nombre d actifs les corrélations et les distributions
+On garde les mêmes données et contraintes pour comparer les estimateurs. On étudie les poids de portefeuille et la différence entre risque estimé et risque réel sur des simulations contrôlées.
 
-Répéter chaque simulation pour ne pas conclure sur un seul tirage
+## 5. Ajouter des données financières
 
-Regarder les erreurs les temps de calcul et la stabilité des estimations
+On utilisera des fenêtres glissantes et une validation chronologique pour ne pas regarder dans le futur. On testera différents régimes de volatilité, puis le turnover et les coûts.
 
-Tester les bornes sub gaussiennes et les hypothèses sur les moments
+## 6. Consolider la partie numérique
 
-Bien distinguer Student t5 qui a un quatrième moment fini de Student t3 qui n en a pas
+On comparera les opérations matricielles NumPy avec une implémentation simple en C++. Puis on reliera les deux avec pybind11 et des tests.
 
-## Étape 4  premiers portefeuilles
+## Lien avec les articles
 
-Commencer par deux actifs et un portefeuille minimum variance avec poids positifs
+Les articles 1 et 2 donnent les bases sur Median-of-Means et Catoni. L'article 3 sert de point de départ pour la covariance robuste.
 
-Puis augmenter la dimension et comparer les poids les risques et leur stabilité
+Les articles 4 et 5 permettent d'aller plus loin vers les estimateurs matriciels et les méthodes adaptatives.
 
-Une bonne covariance ne donne pas forcément un meilleur portefeuille
+On gardera toujours les limites en tête. Les garanties en données i.i.d. ne s'appliquent pas automatiquement à des rendements financiers avec des changements de régime.
 
-## Étape 5  aller vers les données réelles
-
-Utiliser des rendements financiers puis des fenêtres glissantes
-
-Étudier plusieurs régimes de volatilité et les coûts de rebalancement
-
-Calibrer les paramètres sur les données passées seulement avec validation chronologique
-
-## Étape 6  partie numérique et suite des articles
-
-Refaire les opérations matricielles de base en C++ les comparer à NumPy puis utiliser pybind11
-
-Ajouter ensuite les méthodes adaptatives ou Huber seulement une fois la première comparaison comprise
-
-Les articles 1 et 2 donnent les idées sur les moyennes robustes
-
-L article 3 est notre point de départ pour les covariances robustes
-
-Les articles 4 et 5 donnent des pistes pour aller plus loin sur les matrices
-
-On garde le code simple et on teste chaque nouvelle étape
+Voir aussi [nos questions à creuser](QUESTIONS_A_CREUSER.md).
