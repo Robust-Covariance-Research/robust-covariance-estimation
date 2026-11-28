@@ -1,44 +1,75 @@
-# Recherche — Covariance robuste et portefeuille
+# Estimation robuste de la covariance
 
-Projet avec Thomas, encadré par Sirine.
+Projet de recherche avec Thomas
 
-## Ce qu'on cherche à comprendre
+On commence par des expériences toutes simples en dimension 1 puis on passe à la covariance en dimension 2
 
-On veut savoir si une estimation robuste de la covariance aide à construire des portefeuilles moins risqués et plus stables, surtout quand les marchés connaissent des rendements extrêmes ou des changements de volatilité.
+Le but est de voir comment les estimateurs se comportent selon les distributions et ensuite de relier ça au risque des portefeuilles
 
-On commence très simplement, puis on ajoute les difficultés une par une. Le but est d'**explorer**, pas de chercher à tout prix à montrer qu'une méthode est meilleure.
+On ne cherche pas à montrer que les méthodes robustes gagnent tout le temps
 
-## Première expérience : moyenne en dimension 1
+## Ce qu on a commencé
 
-On simule 200 observations et on répète l'expérience 1 000 fois :
-- une loi normale ;
-- une loi Student t5, qui a des queues plus lourdes.
+### 1 Moyenne en dimension 1
 
-Les deux lois ont une moyenne de 0 et une variance de 1. On compare :
-- la moyenne classique ;
-- Median-of-Means (on fait 10 blocs, puis on prend la médiane de leurs moyennes).
+On simule des données normales et Student t5
 
-On regarde la RMSE, le quantile à 95 % de l'erreur absolue et le graphique des quantiles d'erreur.
+On compare la moyenne classique et Median of Means
 
-### Pour lancer
+On regarde la RMSE et les quantiles des erreurs
+
+### 2 Variance en dimension 1
+
+On garde une vraie variance égale à 1 et on teste normale Student t5 puis Student t3
+
+On compare la variance classique avec la médiane des variances calculées dans plusieurs blocs
+
+C est juste une première idée simple pour explorer la robustesse et pas une reproduction exacte de l estimateur de covariance MoM de l article 3
+
+### 3 Covariance en dimension 2
+
+On simule les rendements de deux actifs avec une vraie covariance connue
+
+On compare la covariance empirique Ledoit Wolf et la troncature spectrale inspirée de l article 3
+
+Le seuil de troncature est choisi de manière simple à partir des données et ne correspond pas encore au calibrage théorique de l article
+
+On calcule aussi les poids d un portefeuille minimum variance avec deux actifs sans vente à découvert
+
+On regarde l erreur de la matrice et la variance vraie du portefeuille calculée avec la covariance connue
+
+Ce n est pas encore un backtest sur données réelles
+
+## Lancer les expériences
 
 ```bash
 pip install -r requirements.txt
 python experiences/01_moyenne_dimension_1.py
+python experiences/02_variance_dimension_1.py
+python experiences/03_covariance_dimension_2.py
+python -m unittest discover -s tests
 ```
 
-Le graphique sera enregistré dans `resultats/comparaison_moyennes.png`.
+Les graphiques sont enregistrés dans le dossier resultats
 
-## Et après ?
+## Ce qu on retient pour l instant
 
-1. Faire varier la taille de l'échantillon, les distributions (dont Student t3) et le nombre de blocs.
-2. Vérifier expérimentalement des bornes sub-gaussiennes, **en respectant leurs hypothèses**.
-3. Passer de la moyenne à la variance, puis à la matrice de covariance.
-4. Comparer la covariance empirique, Ledoit-Wolf et les estimateurs robustes des articles.
-5. Refaire le socle matriciel en C++ et le relier à Python avec pybind11, comme prévu dans notre plan.
-6. Tester beaucoup de situations, puis passer aux données financières et aux portefeuilles minimum-variance.
-7. Regarder la volatilité réalisée, la stabilité des poids, le turnover, les frais et les changements de régime.
+Sur la normale les estimateurs classiques peuvent faire mieux
 
-**Important :** une meilleure estimation statistique ne garantit pas forcément un meilleur portefeuille.
+Sur Student t3 on voit bien que les observations extrêmes changent les résultats
 
-Voir [notre plan d'implémentation](PLAN_IMPLEMENTATION.md).
+La troncature peut réduire la sensibilité des poids mais elle peut aussi introduire du biais dans la covariance
+
+On doit donc regarder plusieurs métriques et plusieurs simulations
+
+## La suite
+
+Faire varier le nombre d observations les distributions et les seuils
+
+Vérifier expérimentalement les bornes de concentration quand les hypothèses sont respectées
+
+Passer à plus d actifs puis à des données financières et aux changements de régime de volatilité
+
+On gardera les mêmes contraintes de portefeuille pour toutes les méthodes
+
+Le plan plus détaillé est dans [PLAN_IMPLEMENTATION.md](PLAN_IMPLEMENTATION.md)
