@@ -113,3 +113,7 @@ coûts de rebalancement seront étudiés lors d’un backtest.
 Voir le [rapport de résultats](docs/RAPPORT_RESULTATS.md), le
 [plan d'implémentation](docs/PLAN_IMPLEMENTATION.md) et les
 [questions à creuser](docs/QUESTIONS_A_CREUSER.md).
+
+### Sensibilité des paramètres
+
+On a ensuite fait varier le nombre de blocs de MoM et le réglage de Catoni, sur les mêmes tirages et avec un scénario de contamination. Voir [les résultats et le graphique](docs/SENSIBILITE_MOM_CATONI.md).
