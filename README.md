@@ -117,3 +117,7 @@ Voir le [rapport de résultats](docs/RAPPORT_RESULTATS.md), le
 ### Sensibilité des paramètres
 
 On a ensuite fait varier le nombre de blocs de MoM et le réglage de Catoni, sur les mêmes tirages et avec un scénario de contamination. Voir [les résultats et le graphique](docs/SENSIBILITE_MOM_CATONI.md).
+
+### Sensibilité de la covariance et du portefeuille
+
+On fait varier le seuil de troncature et la corrélation, puis on compare les erreurs matricielles au risque du portefeuille. Voir [l'expérience et ses résultats](docs/SENSIBILITE_TRONCATURE.md).
