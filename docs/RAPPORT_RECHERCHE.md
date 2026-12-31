@@ -236,7 +236,5 @@ python scripts/graphique_ratio.py
 python -m experiences.10_dependance
 python -m scripts.controle_dependance
 python scripts/graphique_dependance.py
-python -m experiences.10_dependance
-python scripts/graphique_dependance.py
 python -m unittest discover -s tests
 ~~~
