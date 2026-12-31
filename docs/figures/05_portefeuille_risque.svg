@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+<rect width="800" height="480" fill="#FFFFFF"/><text x="400" y="38" text-anchor="middle" fill="#162A3A" font-size="23" font-family="Arial,sans-serif" font-weight="700">Portefeuille à 2 actifs — risque réel simulé</text>
+<text x="110" y="62" fill="#5C6A76" font-size="12" font-family="Arial,sans-serif">500 simulations • graine 2026</text>
+<line x1="110" y1="348.00" x2="713" y2="348.00" stroke="#E5EBEF"/><text x="98" y="353.00" text-anchor="end" fill="#697A85" font-size="13" font-family="Arial,sans-serif">0,870</text>
+<line x1="110" y1="281.00" x2="713" y2="281.00" stroke="#E5EBEF"/><text x="98" y="286.00" text-anchor="end" fill="#697A85" font-size="13" font-family="Arial,sans-serif">0,883</text>
+<line x1="110" y1="214.00" x2="713" y2="214.00" stroke="#E5EBEF"/><text x="98" y="219.00" text-anchor="end" fill="#697A85" font-size="13" font-family="Arial,sans-serif">0,895</text>
+<line x1="110" y1="147.00" x2="713" y2="147.00" stroke="#E5EBEF"/><text x="98" y="152.00" text-anchor="end" fill="#697A85" font-size="13" font-family="Arial,sans-serif">0,907</text>
+<line x1="110" y1="80.00" x2="713" y2="80.00" stroke="#E5EBEF"/><text x="98" y="85.00" text-anchor="end" fill="#697A85" font-size="13" font-family="Arial,sans-serif">0,920</text>
+<line x1="110" y1="80" x2="110" y2="348" stroke="#91A1AA" stroke-width="1.2"/><line x1="110" y1="348" x2="713" y2="348" stroke="#91A1AA" stroke-width="1.2"/>
+<text x="110" y="374" text-anchor="middle" fill="#344958" font-size="16" font-family="Arial,sans-serif">Normale</text>
+<text x="411.5" y="374" text-anchor="middle" fill="#344958" font-size="16" font-family="Arial,sans-serif">Student t5</text>
+<text x="713" y="374" text-anchor="middle" fill="#344958" font-size="16" font-family="Arial,sans-serif">Student t3</text>
+<polyline fill="none" stroke="#346FA8" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" points="110,279.8 411.5,243.5 713,119.7"/><circle cx="110" cy="279.8" r="5.8" fill="#346FA8" stroke="#ffffff" stroke-width="2"/>
+<circle cx="411.5" cy="243.5" r="5.8" fill="#346FA8" stroke="#ffffff" stroke-width="2"/>
+<circle cx="713" cy="119.7" r="5.8" fill="#346FA8" stroke="#ffffff" stroke-width="2"/>
+<polyline fill="none" stroke="#D78035" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" points="110,280.9 411.5,252.6 713,198.4"/><circle cx="110" cy="280.9" r="5.8" fill="#D78035" stroke="#ffffff" stroke-width="2"/>
+<circle cx="411.5" cy="252.6" r="5.8" fill="#D78035" stroke="#ffffff" stroke-width="2"/>
+<circle cx="713" cy="198.4" r="5.8" fill="#D78035" stroke="#ffffff" stroke-width="2"/>
+<polyline fill="none" stroke="#348C73" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" points="110,279.4 411.5,272.2 713,259.1"/><circle cx="110" cy="279.4" r="5.8" fill="#348C73" stroke="#ffffff" stroke-width="2"/>
+<circle cx="411.5" cy="272.2" r="5.8" fill="#348C73" stroke="#ffffff" stroke-width="2"/>
+<circle cx="713" cy="259.1" r="5.8" fill="#348C73" stroke="#ffffff" stroke-width="2"/>
+<line x1="88" y1="432" x2="114" y2="432" stroke="#346FA8" stroke-width="4"/><circle cx="101" cy="432" r="5" fill="#346FA8"/><text x="123" y="438" fill="#334550" font-size="15" font-family="Arial,sans-serif">Empirique</text>
+<line x1="308" y1="432" x2="334" y2="432" stroke="#D78035" stroke-width="4"/><circle cx="321" cy="432" r="5" fill="#D78035"/><text x="343" y="438" fill="#334550" font-size="15" font-family="Arial,sans-serif">Ledoit-Wolf</text>
+<line x1="528" y1="432" x2="554" y2="432" stroke="#348C73" stroke-width="4"/><circle cx="541" cy="432" r="5" fill="#348C73"/><text x="563" y="438" fill="#334550" font-size="15" font-family="Arial,sans-serif">Troncature spectrale</text>
+<text x="28" y="218" transform="rotate(-90 28 218)" text-anchor="middle" fill="#526471" font-size="14" font-family="Arial,sans-serif">Variance vraie</text>
+<text x="713" y="403" text-anchor="end" fill="#647683" font-size="12" font-family="Arial,sans-serif">Axe vertical réduit pour comparer les écarts</text></svg>
