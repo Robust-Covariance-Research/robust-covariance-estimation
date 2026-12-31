@@ -1,6 +1,6 @@
 # Nos premiers graphiques
 
-Projet de recherche avec Thomas
+Projet de recherche Enrique - Thomas
 
 On part d'abord de la moyenne et de la variance en dimension 1. Ensuite on passe à la covariance en dimension 2 et à un premier portefeuille minimum-variance.
 

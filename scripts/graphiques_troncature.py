@@ -16,7 +16,7 @@ def main():
     sortie = RACINE / "docs"
     (sortie / "figures").mkdir(exist_ok=True)
     with (sortie / "sensibilite_troncature.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(lignes[0]))
+        writer = csv.DictWriter(f, fieldnames=list(lignes[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(lignes)
 
@@ -38,7 +38,10 @@ def main():
     fig.suptitle("Troncature spectrale : erreur matricielle et risque du portefeuille")
     plt.rcParams["svg.fonttype"] = "none"
     plt.rcParams["svg.hashsalt"] = "troncature-2026"
-    fig.savefig(sortie / "figures" / "08_sensibilite_troncature.svg", metadata={"Date": None})
+    chemin = sortie / "figures" / "08_sensibilite_troncature.svg"
+    fig.savefig(chemin, metadata={"Date": None})
+    svg = chemin.read_text(encoding="utf-8")
+    chemin.write_text("".join(l.rstrip() + "\n" for l in svg.splitlines()), encoding="utf-8")
     plt.close(fig)
     print(f"{len(lignes)} résultats et un graphique générés")
 

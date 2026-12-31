@@ -8,6 +8,15 @@ L'objectif est de voir dans quelles situations les méthodes robustes sont utile
 
 Le [rapport de recherche](docs/RAPPORT_RECHERCHE.md) retrace les expériences 01 à 10 et les limites des simulations jusqu'à 100 actifs. Dans VS Code sous Windows, utiliser **Ctrl + Maj + V** pour lire les formules et les tableaux en aperçu.
 
+## Reprendre la recherche
+
+- [Bilan des expériences 06 à 10](docs/BILAN_2026-12-31.md) et [répartition proposée pour les étapes 11 à 22](docs/PLAN_IMPLEMENTATION.md#feuille-de-route-des-expériences-11-à-22).
+- [08 · Allocation de 5 à 100 actifs](experiences/08_multi_actifs.py) et [contrôle sur 200 nouveaux tirages](docs/08_controle_t3.csv).
+- [09 · Dimension et nombre d’observations](experiences/09_ratio_dimension.py) et [graphique comparatif](docs/figures/09_ratio_dimension.svg).
+- [10 · Structures de dépendance](experiences/10_dependance.py) et cartes de validation sous [Student t3](docs/figures/10_dependance_t3.svg) et [loi normale](docs/figures/10_dependance_normale.svg).
+
+Les [commandes de reproduction](docs/RAPPORT_RECHERCHE.md#reproduction-depuis-la-racine) permettent de recalculer les résultats. Pour vérifier le code sans régénérer les exports, lancer `python -m unittest discover -s tests` depuis la racine.
+
 ## Structure du dépôt
 
 | Emplacement | Contenu |
@@ -15,8 +24,10 @@ Le [rapport de recherche](docs/RAPPORT_RECHERCHE.md) retrace les expériences 01
 | `main.py` | Résumé chiffré pour le terminal |
 | `norme.py` | Erreur absolue et normes euclidienne, de Frobenius et opérateur |
 | `experiences/` | Estimateurs et simulations Python |
+| `scripts/` | Génération des graphiques et contrôles numériques |
+| `tests/` | Tests des estimateurs, optimisations et protocoles |
 | `notebooks/` | Démonstration interactive et vérifications numériques |
-| `docs/` | Rapport de résultats, plan et questions de recherche |
+| `docs/` | Rapports, plan, tableaux CSV et graphiques dans `figures/` |
 
 ## Nos premières expériences
 

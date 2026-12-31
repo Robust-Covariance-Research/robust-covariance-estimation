@@ -16,7 +16,7 @@ def main():
     sortie = RACINE / "docs"
     (sortie / "figures").mkdir(exist_ok=True)
     with (sortie / "sensibilite_mom_catoni.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["loi", "n", "methode", "parametre", "biais", "rmse", "q95"])
         writer.writerows(lignes)
 
@@ -41,7 +41,10 @@ def main():
     fig.suptitle("Sensibilité des estimateurs (n = 100, pointillés : moyenne classique)")
     plt.rcParams["svg.fonttype"] = "none"
     plt.rcParams["svg.hashsalt"] = "sensibilite-2026"
-    fig.savefig(sortie / "figures" / "07_sensibilite_mom_catoni.svg", metadata={"Date": None})
+    chemin = sortie / "figures" / "07_sensibilite_mom_catoni.svg"
+    fig.savefig(chemin, metadata={"Date": None})
+    svg = chemin.read_text(encoding="utf-8")
+    chemin.write_text("".join(l.rstrip() + "\n" for l in svg.splitlines()), encoding="utf-8")
     plt.close(fig)
     print(f"{len(lignes)} lignes et un graphique générés")
 
