@@ -145,9 +145,77 @@ On multiplie T1 par la trace vraie divisée par sa trace estimée. La trace est 
 
 [Code de 09](../experiences/09_ratio_dimension.py) · [240 résultats](09_ratio_dimension.csv) · [Tests](../tests/test_ratio_dimension.py). Les intervalles du CSV sont en unités décimales, avec l'empirique puis T1 comme références. L'équipondération ne prévoit aucune variance, sa colonne de biais reste vide.
 
+## 10 · Quelle information perd-on en réduisant les corrélations ?
+
+Dans 09, la réduction de 75 % aidait à 100 observations et pénalisait à 200. On garde les 100 actifs et les mêmes volatilités de 0,6 à 1,6. On change uniquement la matrice de corrélation $C$. La covariance cible est $\Sigma=DCD$ où $D$ contient les volatilités sur sa diagonale.
+
+### A · Douze façons de relier les actifs
+
+| Structure | Construction et rôle |
+|---|---|
+| Diagonale | Corrélations nulles. Toute covariance hors diagonale estimée est du bruit. Sous t3, le facteur d'échelle commun conserve une dépendance entre les amplitudes des chocs. |
+| Trois modèles à cinq blocs | Chaque actif a 19 voisins de groupe de corrélation $\rho+0,25$ et 80 autres de corrélation $\rho$. On prend 0,05, 0,25 et 0,45 pour $\rho$. |
+| Trois modèles uniformes | Toutes les paires ont la même corrélation $\rho+0,25\times19/99$. La moyenne des corrélations est identique à celle du modèle à blocs correspondant. La moyenne des covariances peut différer. |
+| Toeplitz et sa permutation | La corrélation vaut $0,8^{\lvert i-j\rvert}$. Au départ, deux voisins ont aussi des volatilités proches. On permute ensuite les lignes et colonnes de $C$ ensemble, avec la graine 42, en gardant $D$ fixe. Le spectre de $C$ est préservé. |
+| Deux facteurs | Chaque groupe $g$ de 0 à 4 a des expositions $0,3+0,1g$ et $0,35\cos(2\pi g/5)$. Le produit scalaire des expositions donne les corrélations hors diagonale. Un bruit propre complète la variance à 1. |
+| Couverture | Deux groupes alternés, corrélation +0,40 au sein d'un groupe et −0,40 entre groupes. Un facteur commun agit en sens opposés. |
+| Extrême | Corrélation uniforme de 0,90. Ce scénario statique représente une dépendance élevée, sans transition temporelle de crise. |
+
+### B · Séparer le choix du réglage et son évaluation
+
+On part de la troncature médiane T1 de 09. La réduction $a$ multiplie ses covariances hors diagonale par $1-a$ sans toucher aux variances estimées. À 100 %, on conserve donc les variances propres à chaque actif. Les poids sont alors proportionnels à leurs inverses.
+
+1. Pour chaque structure, loi (normale ou t3) et taille (100 ou 200), on compare cinq réductions de 0 à 100 % par pas de 25 points sur 50 tirages (graine 2029). On retient celle qui minimise le surcroît moyen de variance $R$ sous la vraie covariance.
+2. On réévalue ces cinq réglages, l'empirique, Ledoit-Wolf et l'équipondération sur 100 nouveaux tirages (graine 2030). Le choix reste fixé. La calibration utilise la vraie covariance en simulation et devra être remplacée sur données réelles.
+3. Comme dans 09, toutes les méthodes partagent chaque échantillon et la fenêtre courte utilise les 100 premières lignes de la fenêtre longue. Le bruit initial est commun entre structures pour chaque loi. Les 48 scénarios ne sont donc pas 48 essais indépendants.
+
+Les cartes donnent $100(R_a-R_0)$ en points, calculé sur la validation. Le cadre identifie la réduction choisie sur la calibration. Chaque intervalle du CSV utilise les différences tirage par tirage face à T1, selon la formule de 09. Ces intervalles ponctuels ne comparent pas directement deux structures.
+
+![Effet de la réduction sous Student t3](figures/10_dependance_t3.svg)
+
+[Carte sous la loi normale](figures/10_dependance_normale.svg) · [384 résultats](10_dependance.csv) · [Code](../experiences/10_dependance.py) · [Tests](../tests/test_dependance.py)
+
+### C · Le changement observé dans 09 dépend du réglage
+
+Chaque cellule de risque donne le surcroît moyen de variance en validation sous t3. La dernière colonne donne le biais relatif de la variance prévue avec le réglage retenu.
+
+| Structure | Observations | T1 seul | Réduction 75 % | Réduction retenue | Risque avec ce choix | Biais |
+|---|---:|---:|---:|---:|---:|---:|
+| Diagonale | 100 | 124,91 % | 7,57 % | 100 % | 2,69 % | −59,03 % |
+| Blocs 0,05 | 100 | 43,36 % | 29,24 % | 50 % | 27,37 % | −84,04 % |
+| Blocs 0,05 | 200 | 22,01 % | 23,58 % | 50 % | 17,30 % | −80,62 % |
+| Uniforme 0,098 | 200 | 24,10 % | 20,81 % | 50 % | 17,02 % | −81,40 % |
+| Blocs 0,25 | 100 | 17,37 % | 23,70 % | 25 % | 15,41 % | −79,58 % |
+| Blocs 0,45 | 100 | 8,65 % | 20,19 % | 0 % | 8,65 % | −76,27 % |
+| Deux facteurs | 100 | 27,32 % | 30,05 % | 50 % | 21,87 % | −84,03 % |
+| Couverture | 100 | 126,54 % | 6,22 % | 100 % | 3,89 % | −40,78 % |
+| Uniforme 0,90 | 100 | 3,44 % | 16,78 % | 0 % | 3,44 % | −82,04 % |
+
+Dans le scénario de 09 (blocs 0,05), la réduction de 75 % change bien de signe quand on double la fenêtre. Pourtant, la réduction de 50 % aide aux deux tailles. À 200 observations, elle économise 4,71 points face à T1 (intervalle de 3,98 à 5,44). Le passage de 100 à 200 observations ne justifie donc pas à lui seul d'abandonner la réduction.
+
+**Même moyenne, effets opposés.** À 200 observations sous t3, la réduction de 75 % coûte 1,57 point dans les blocs à 0,05 (intervalle de +0,66 à +2,48) et fait gagner 3,29 points dans le modèle uniforme apparié (−4,18 à −2,40). Dans les deux cas, la corrélation moyenne vaut environ 0,098. Une règle de choix fondée uniquement sur cette moyenne et sur le rapport entre dimension et taille manquerait cette différence.
+
+Sur 48 scénarios, les réductions 0, 25, 50, 75 et 100 % sont retenues respectivement 11, 16, 8, 1 et 12 fois. Pour 36 choix, l'intervalle de validation est entièrement en faveur du réglage retenu face à T1. Un intervalle recouvre zéro et 11 choix reprennent T1. Ces résultats dépendent de la grille et ne comparent pas le réglage retenu au meilleur de toutes les méthodes. Les biais élevés montrent le danger d'utiliser directement cette matrice pour un objectif de volatilité.
+
+### D · Expérience témoin sans bruit d'estimation
+
+Que se passe-t-il si on réduit directement les covariances de la **vraie** matrice ? Cette intervention ne peut pas améliorer la solution oracle. Elle mesure le coût de déformer les dépendances quand on les connaît parfaitement. En simulation, le même geste peut aussi réduire le bruit d'estimation. Les effets ne sont pas additifs car les poids changent avec la matrice.
+
+| Structure | Coût de 75 % sur la vraie matrice | Effet de 75 % sur T1, t3, 200 observations |
+|---|---:|---:|
+| Diagonale | 0,00 point | −62,2 points |
+| Blocs 0,05 | +13,42 points | +1,57 point |
+| Uniforme 0,098 | +11,01 points | −3,29 points |
+| Toeplitz | +2,09 points | −11,44 points |
+| Toeplitz permutée | +20,69 points | +11,80 points |
+
+**Pourquoi permuter ?** Les corrélations entre voisins restent les mêmes dans leur ordre d'origine, mais elles sont réaffectées à des actifs de volatilités différentes. Si on avait aussi permuté les volatilités, on aurait simplement renommé les actifs. Ici le coût sans bruit passe de 2,09 à 20,69 points. Sur les tirages de validation, la réduction de 75 % passe d'un gain à une perte. Il faudra répéter le test sur plusieurs permutations pour quantifier la variabilité de cet effet.
+
+[Contrôle sans bruit](10_controle_exact.csv) · [Calcul](../scripts/controle_dependance.py). Les deux CSV expriment les ratios en décimal. Les noms uniforme_0.05, uniforme_0.25 et uniforme_0.45 identifient les blocs appariés. La colonne rho_moyenne donne la corrélation moyenne effective.
+
 ## Décision pour la suite
 
-**10 · Structures de dépendance.** Garder 100 actifs et comparer 100 et 200 observations de part et d'autre du changement de classement. Faire varier la corrélation entre groupes à volatilités fixées, puis comparer aux témoins diagonal et à corrélation uniforme. Vérifier si le gain de la réduction dépend des groupes eux-mêmes.
+**11 · Queues lourdes et contamination.** Garder les blocs à 0,05 et leur témoin uniforme, puis isoler les effets des queues épaisses, des erreurs ponctuelles et des chocs communs. Comparer les réglages sur des tirages indépendants et préciser pour chaque scénario si le choc fait partie du risque à prévoir ou constitue une erreur de mesure.
 
 En fin de série, reprendre les expériences les plus instructives dans des notebooks. Alterner question, formule, cellule de calcul, graphique et interprétation, en réutilisant les modules testés.
 
@@ -165,5 +233,10 @@ python scripts/graphiques_troncature.py
 python -m experiences.08_multi_actifs
 python -m experiences.09_ratio_dimension
 python scripts/graphique_ratio.py
+python -m experiences.10_dependance
+python -m scripts.controle_dependance
+python scripts/graphique_dependance.py
+python -m experiences.10_dependance
+python scripts/graphique_dependance.py
 python -m unittest discover -s tests
 ~~~
