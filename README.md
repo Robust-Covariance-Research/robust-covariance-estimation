@@ -6,6 +6,8 @@ On commence par des expériences simples en dimension 1 pour comprendre les esti
 
 L'objectif est de voir dans quelles situations les méthodes robustes sont utiles. On veut aussi comprendre si une meilleure covariance permet vraiment de construire des portefeuilles moins risqués.
 
+Le [rapport de recherche](docs/RAPPORT_RECHERCHE.md) retrace les expériences 01 à 08, les résultats qui motivent chaque étape et les limites des simulations jusqu'à 100 actifs.
+
 ## Structure du dépôt
 
 | Emplacement | Contenu |
