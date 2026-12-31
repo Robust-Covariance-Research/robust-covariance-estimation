@@ -1,0 +1,349 @@
+% Compiler deux fois avec pdflatex depuis docs/ (ou utiliser latexmk -pdf).
+% Remplacer hide notes par show notes pour imprimer les repères d'oral.
+% Parcours principal : 12 min 30 s. Les deux annexes servent à la discussion.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,booktabs}
+\usepackage{tikz}
+
+\definecolor{Encre}{HTML}{182D3C}
+\definecolor{Secondaire}{HTML}{456072}
+\definecolor{Accent}{HTML}{006B66}
+\definecolor{Papier}{HTML}{F7F9FA}
+\definecolor{Clair}{HTML}{E8F2F1}
+\definecolor{Comparaison}{HTML}{778E9E}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamercolor{normal text}{fg=Encre,bg=Papier}
+\setbeamercolor{structure}{fg=Accent}
+\setbeamercolor{frametitle}{fg=Encre}
+\setbeamercolor{pied}{fg=Secondaire,bg=Papier}
+\setbeamercolor{constat}{fg=Encre,bg=Clair}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{itemize item}{\raise0.3ex\hbox{\scriptsize\textbullet}}
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.8ex,dp=1.5ex,leftskip=8mm,rightskip=8mm]{pied}
+    \scriptsize\insertsectionhead\hfill\insertframenumber
+  \end{beamercolorbox}%
+}
+\setbeameroption{hide notes}
+
+\newcommand{\repere}[1]{\par\smallskip{\footnotesize\color{Secondaire}#1}\par}
+\newcommand{\constat}[1]{%
+  \par\medskip
+  \begin{beamercolorbox}[sep=0.8ex]{constat}
+    \small #1
+  \end{beamercolorbox}%
+}
+\title{Estimation robuste\\de la covariance}
+\subtitle{Des premières simulations au portefeuille minimum-variance}
+\author{Enrique Jara Ron et Thomas Degardin}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \noindent{\color{Accent}\rule{17mm}{1pt}\par}
+  \vspace{4mm}
+  {\huge\bfseries\inserttitle\par}
+  \vspace{3mm}
+  {\large\insertsubtitle\par}
+  \vspace{7mm}
+  {\small\color{Secondaire}\insertauthor\par}
+  \note{0 min 45. Poser la question à l'oral. Quand les données contiennent des
+  observations extrêmes, une covariance plus précise donne-t-elle des poids
+  de portefeuille moins risqués ? Annoncer la progression du cas scalaire
+  vers le cas à deux actifs, puis les prochaines expériences.}
+\end{frame}
+
+\section{Protocole}
+
+\begin{frame}{Les simulations gardent la cible fixe}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \textbf{Dimension 1}\par\smallskip
+      Moyenne $0$ et variance $1$. On estime d'abord la moyenne, puis la variance.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Deux actifs}\par\smallskip
+      On estime la covariance et on calcule les poids minimum-variance.
+      \[
+        \Sigma=\begin{pmatrix}1&0{,}6\\0{,}6&1{,}5\end{pmatrix}.
+      \]
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{itemize}
+    \item Loi normale et lois de Student $t_5$ et $t_3$ standardisées.
+    \item Les estimateurs reçoivent le même échantillon à chaque répétition.
+  \end{itemize}
+  \repere{500 répétitions par scénario, graine 2026. La borne MoM est étudiée à part en annexe.}
+  \note{1 min 15. Expliquer l'intérêt de la covariance connue et des tirages
+  communs. Dans ces expériences, les observations sont i.i.d. Une Student t3
+  garde une variance finie mais a un moment d'ordre quatre infini. La t5 a
+  un quatrième moment fini.}
+\end{frame}
+
+\section{Résultats en dimension 1}
+
+\begin{frame}{Catoni réduit surtout l'erreur sous Student \texorpdfstring{$t_3$}{t3}}
+  \textbf{Quantile à 95\,\% de l'erreur absolue sur la moyenne}, $n=100$
+  \medskip
+
+  \centering
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Loi & Moyenne empirique & Median-of-Means & Catoni \\
+    \midrule
+    Normale & $0{,}1709$ & $0{,}2179$ & $0{,}1698$ \\
+    Student $t_5$ & $0{,}1949$ & $0{,}2168$ & $0{,}1939$ \\
+    Student $t_3$ & $0{,}1864$ & $0{,}1977$ & $\mathbf{0{,}1705}$ \\
+    \bottomrule
+  \end{tabular}
+  \par
+  \raggedright
+  \constat{Sous $t_3$, Catoni réduit le quantile d'environ \textbf{8,5\,\%}
+    et la RMSE passe de $0{,}0975$ à $0{,}0892$.}
+  \repere{MoM utilise 10 blocs. Le réglage de Catoni exploite la variance connue.}
+  \note{1 min 30. Expliquer le quantile à 95 pour cent, puis distinguer ce
+  critère de la RMSE. Sous t3, à n=500, les quantiles de la moyenne
+  empirique et de Catoni valent 0,0888 et 0,0851. Avec 10 blocs, MoM est
+  derrière la moyenne empirique sur le quantile dans les trois scénarios
+  à n=100. Cela motive une étude du réglage.}
+\end{frame}
+
+\begin{frame}{La médiane par blocs réduit le quantile sous \texorpdfstring{$t_3$}{t3}}
+  \textbf{Quantile à 95\,\% de l'erreur absolue sur la variance}, $n=200$
+  \medskip
+
+  \centering
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Loi & Variance empirique & Médiane des variances de 10 blocs \\
+    \midrule
+    Normale & $0{,}211$ & $0{,}247$ \\
+    Student $t_5$ & $0{,}348$ & $0{,}340$ \\
+    Student $t_3$ & $0{,}680$ & $\mathbf{0{,}514}$ \\
+    \bottomrule
+  \end{tabular}
+  \par
+  \raggedright
+  \constat{Sous $t_3$, la baisse du quantile s'accompagne d'une
+    \textbf{sous-estimation moyenne de $0{,}296$} avec la médiane par blocs.}
+  \repere{Le quatrième moment est infini sous $t_3$. Ce scénario sert de test de résistance.}
+  \note{1 min 10. Les tableaux viennent des mêmes 500 répétitions
+  que le rapport. Le biais empirique est la moyenne des erreurs signées
+  par rapport à la variance cible 1. La dispersion de X au carré dépend
+  du quatrième moment. La médiane des variances par blocs est une
+  méthode exploratoire.}
+\end{frame}
+
+\section{Covariance et portefeuille}
+
+\begin{frame}{La covariance estimée détermine les poids}
+  \textbf{Trois estimateurs} \quad Empirique, Ledoit--Wolf et troncature spectrale.
+
+  \[
+    \widehat w=\arg\min_{\substack{w_1+w_2=1\\w_1,w_2\geq 0}}
+      w^\top\widehat\Sigma w
+    \qquad
+    R(\widehat w)=\widehat w^\top\Sigma\widehat w .
+  \]
+
+  \begin{itemize}
+    \item \textbf{Précision de la matrice.} Normes de Frobenius et opérateur de
+      $\widehat\Sigma-\Sigma$.
+    \item \textbf{Qualité du portefeuille.} Variance des poids obtenus, évaluée avec
+      la vraie covariance et comparée à l'optimum oracle $R(w^\star)=0{,}8769$.
+  \end{itemize}
+  \repere{Les trois méthodes utilisent les mêmes contraintes de poids.}
+  \note{1 min 20. Décrire le rôle des deux matrices. On utilise la matrice
+  estimée pour décider et la vraie matrice pour évaluer la décision.
+  L'oracle optimise avec la vraie matrice. Dans le code, la troncature
+  plafonne l'unique valeur propre non nulle de chaque produit extérieur
+  construit sur une différence de deux observations. Le seuil vaut trois
+  fois la médiane des valeurs propres avant troncature.}
+\end{frame}
+
+\begin{frame}{Sous \texorpdfstring{$t_3$}{t3}, les deux critères classent les méthodes différemment}
+  \textbf{Moyennes sur 500 répétitions}, $n=150$
+  \medskip
+
+  \centering
+  \renewcommand{\arraystretch}{1.30}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Erreur de covariance} & Surcroît de variance \\
+    Estimateur & Frobenius & Opérateur & par rapport à l'oracle \\
+    \midrule
+    Empirique          & $0{,}8163$ & $0{,}7892$ & $+4{,}07\,\%$ \\
+    Ledoit--Wolf       & $\mathbf{0{,}7960}$ & $\mathbf{0{,}7302}$ & $+2{,}39\,\%$ \\
+    Troncature spectrale & $1{,}1166$ & $1{,}0830$ & $\mathbf{+1{,}10\,\%}$ \\
+    \bottomrule
+  \end{tabular}
+  \par
+  \raggedright
+  \constat{Ledoit--Wolf estime le mieux la covariance selon les deux normes.
+    La troncature donne le portefeuille de plus faible variance moyenne.}
+  \repere{Le seuil de troncature est heuristique. La covariance cible est fixe dans cette expérience.}
+  \note{1 min 35. Lire la dernière colonne en pourcentage de la variance de
+  l'oracle. Les variances moyennes brutes sont 0,9126, 0,8979 et 0,8866.
+  Pour expliquer pourquoi les classements peuvent diverger, une
+  multiplication de la covariance par un scalaire positif peut changer
+  son erreur matricielle tout en laissant les poids optimaux identiques.
+  Cet exemple montre une possibilité et ne démontre pas à lui seul la
+  cause du classement observé.}
+\end{frame}
+
+\begin{frame}{L'avantage sur le risque apparaît surtout à queues lourdes}
+  \textbf{Surcroît de variance moyen par rapport à l'oracle (en \%)}, $n=150$
+
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=0.63cm,font=\footnotesize]
+      \foreach \graduation in {0,1,2,3,4} {
+        \draw[Secondaire!25] (0,\graduation) -- (10.4,\graduation);
+        \node[left,text=Secondaire] at (0,\graduation) {\graduation};
+      }
+      \foreach \centre/\empirique/\ledoit/\troncature/\loi in
+        {1.8/0.66/0.64/0.67/Normale,
+         5.2/1.43/1.24/0.82/{Student $t_5$},
+         8.6/4.07/2.39/1.10/{Student $t_3$}} {
+        \fill[Encre] (\centre-0.83,0) rectangle (\centre-0.33,\empirique);
+        \fill[Comparaison] (\centre-0.25,0) rectangle (\centre+0.25,\ledoit);
+        \fill[Accent] (\centre+0.33,0) rectangle (\centre+0.83,\troncature);
+        \node[below] at (\centre,0) {\loi};
+      }
+    \end{tikzpicture}
+    \par\smallskip
+    {\footnotesize
+      \textcolor{Encre}{\rule{1ex}{1ex}} Empirique\quad
+      \textcolor{Comparaison}{\rule{1ex}{1ex}} Ledoit--Wolf\quad
+      \textcolor{Accent}{\rule{1ex}{1ex}} Troncature spectrale}
+  \end{center}
+  \constat{Sous $t_3$, l'écart de risque entre l'empirique et la troncature atteint
+    \textbf{2,97 points}. Sous la normale, les trois méthodes sont proches.}
+  \note{1 min 20. Le classement en risque est presque indifférencié sous la
+  normale. Sous t5, les surcroîts valent 1,43, 1,24 et 0,82 pour cent.
+  Les 2,97 points sous t3 portent sur le surcroît relatif à l'oracle.
+  Sous t3, l'écart-type du poids du premier actif entre répétitions
+  vaut 0,166 avec l'empirique, 0,082 avec Ledoit-Wolf et 0,064 avec
+  la troncature. Le turnover demande une suite chronologique de décisions.}
+\end{frame}
+
+\section{Suite du projet}
+
+\begin{frame}{Deux expériences prioritaires sur les réglages}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \textbf{Moyenne en dimension 1}
+      \begin{itemize}
+        \item Faire varier le nombre de blocs et le paramètre de Catoni sur les mêmes tirages.
+        \item Comparer biais, RMSE et quantiles selon la loi et la taille d'échantillon.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Covariance et poids en dimension 2}
+      \begin{itemize}
+        \item Croiser seuil de troncature et corrélation cible, puis varier $n$.
+        \item Mesurer les écarts appariés de risque, la dispersion des poids
+          et les erreurs matricielles.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \constat{Cartographier les scénarios où le gain en risque se répète, puis tester
+    une calibration qui utilise uniquement les données disponibles à l'estimation.}
+  \note{1 min 40. Proposer de commencer par la grille seuil et corrélation
+  car elle répond directement à l'objectif portefeuille. Répliquer avec
+  plusieurs graines et quantifier l'incertitude Monte-Carlo sur les
+  différences appariées. Étudier en parallèle un réglage de Catoni
+  lorsque la variance est inconnue.}
+\end{frame}
+
+\begin{frame}{Le passage aux données réelles se fera par étapes}
+  \begin{enumerate}
+    \setlength{\itemsep}{1.1ex}
+    \item \textbf{Plusieurs actifs simulés.} Varier le rapport dimension/taille
+      d'échantillon. Suivre le conditionnement, la stabilité des poids et le risque.
+    \item \textbf{Validation chronologique.} Calibrer sur le passé et mesurer
+      le risque réalisé hors échantillon, par régime de volatilité,
+      avec turnover et coûts de rebalancement.
+    \item \textbf{Consolidation numérique.} Vérifier l'accord entre NumPy et C++
+      après stabilisation des méthodes, puis intégrer avec pybind11.
+  \end{enumerate}
+  \repere{Le notebook contient déjà un exemple sur rendements réels. Le backtest reste à construire.}
+  \note{1 min 15. Expliquer le rôle de chaque étape. Les simulations
+  multi-actifs conservent une covariance vraie et un oracle. Sur données
+  réelles, la cible observable est le risque réalisé en dehors de la
+  fenêtre d'estimation. Tenir compte de la dépendance temporelle et des
+  changements de régime.}
+\end{frame}
+
+\begin{frame}{Le prochain test avant de passer à plusieurs actifs}
+  \noindent{\Large\bfseries Est-ce que le gain en risque de la troncature
+  persiste quand on change le seuil et la corrélation\,?\par}
+  \vspace{6mm}
+  \begin{itemize}
+    \item Comparer à l'empirique et à Ledoit--Wolf sur les mêmes tirages.
+    \item Retenir une calibration selon le risque, la stabilité des poids
+      et la précision de la covariance.
+  \end{itemize}
+  \note{0 min 40. Revenir au résultat sous t3 pour justifier ce test.
+  Ouvrir la discussion sur le poids à donner à la stabilité des
+  allocations par rapport au risque moyen.}
+\end{frame}
+
+\appendix
+\section{Annexes}
+
+\begin{frame}{Annexe \enspace La borne Median-of-Means}
+  Avec $k$ blocs de taille $m$, variance $\sigma^2$ et observations i.i.d.,
+  \[
+    \Pr\bigl(|\widehat\mu_{\mathrm{MoM}}-\mu|>2\sigma/\sqrt{m}\bigr)
+      \leq \exp(-k/8).
+  \]
+  \repere{Student $t_5$ standardisée, $n=600$ observations disponibles et 1\,000 répétitions par réglage.}
+  \smallskip
+  \centering
+  \begin{tabular}{@{}rrrr@{}}
+    \toprule
+    Blocs $k$ & Taille $m$ & Seuil d'erreur & Borne de probabilité \\
+    \midrule
+    $19$ & $31$ & $0{,}359$ & $9{,}30\,\%$ \\
+    $24$ & $25$ & $0{,}400$ & $4{,}98\,\%$ \\
+    $37$ & $16$ & $0{,}500$ & $0{,}98\,\%$ \\
+    \bottomrule
+  \end{tabular}
+  \par
+  \raggedright
+  \constat{Aucun dépassement observé dans les trois cas. Les simulations
+    illustrent le caractère conservateur du seuil dans ce scénario.}
+  \note{Réserve pour la discussion. Seules les k fois m premières
+  observations servent à former les blocs. Zéro dépassement est un
+  résultat observé sur un nombre fini de tirages.}
+\end{frame}
+
+\begin{frame}{Annexe \enspace Résultats et références}
+  \textbf{Dépôt du projet}
+  \begin{itemize}
+    \item \texttt{docs/RAPPORT\_RESULTATS.md} et \texttt{notebooks/demonstration.ipynb}
+    \item \texttt{main.py} et expériences \texttt{02} à \texttt{05}
+    \item \texttt{docs/QUESTIONS\_A\_CREUSER.md} et \texttt{docs/PLAN\_IMPLEMENTATION.md}
+  \end{itemize}
+  \medskip
+  \textbf{Articles}
+  \begin{itemize}
+    \item Lugosi et Mendelson (2019), \href{https://arxiv.org/abs/1906.04280}%
+      {\emph{Mean estimation and regression under heavy-tailed distributions, a survey}}.
+    \item Ke et al. (2019), \href{https://arxiv.org/abs/1811.01520}%
+      {\emph{User-Friendly Covariance Estimation for Heavy-Tailed Distributions}}.
+  \end{itemize}
+\end{frame}
+
+\end{document}
