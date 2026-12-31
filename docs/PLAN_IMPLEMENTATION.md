@@ -32,6 +32,19 @@ On garde les mêmes données et contraintes pour comparer les estimateurs. On é
 
 On utilisera des fenêtres glissantes et une validation chronologique pour ne pas regarder dans le futur. On testera différents régimes de volatilité, puis le turnover et les coûts.
 
+### Portefeuilles à comparer après les simulations
+
+| Portefeuille candidat | Question à tester |
+|---|---|
+| Cryptoactifs susceptibles d’évoluer ensemble | Le risque est-il davantage sous-estimé lorsque les corrélations augmentent pendant les baisses ? |
+| Actions d’une même filière, avec des paniers séparés pour les semi-conducteurs, les processeurs, le lithium et les batteries | La réduction des covariances efface-t-elle une dépendance sectorielle utile ? |
+| Actions de secteurs différents, par exemple Ford, Coca-Cola et NVIDIA | Les corrélations sont-elles effectivement faibles et le restent-elles hors échantillon ? |
+| Portefeuille mixte associant actions, obligations, or et cryptoactifs | Quelle méthode conserve une allocation stable quand les dépendances entre classes changent ? |
+
+**Test inspiré de l’expérience 10.** À chaque date de rééquilibrage, chercher sur la seule fenêtre passée deux paniers de même taille et de corrélation moyenne proche. L’un présente des groupes marqués, l’autre des corrélations plus homogènes. Comparer ensuite, sur la période suivante, l’effet d’une même réduction des covariances sur la variance réalisée et l’erreur de prévision. Répéter avec plusieurs compositions pour vérifier que le résultat ne dépend pas de quelques titres.
+
+Mesurer les corrélations sur les rendements de chaque fenêtre. Pour les paniers mixtes, aligner la devise, les horaires de clôture et les intervalles de rendement, y compris les week-ends crypto. Comparer les estimateurs à l’équipondération avec les mêmes contraintes et dates de rééquilibrage.
+
 ## 6. Consolider la partie numérique
 
 On comparera les opérations matricielles NumPy avec une implémentation simple en C++. Puis on reliera les deux avec pybind11 et des tests.
