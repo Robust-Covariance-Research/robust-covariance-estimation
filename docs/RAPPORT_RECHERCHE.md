@@ -93,11 +93,63 @@ La réduction aide à faible corrélation et pénalise les poids à forte corré
 
 [Grille complète](08_dimensions.csv) · [Contrôle](08_controle_t3.csv) · [Code](../experiences/08_multi_actifs.py) · [Tests](../tests/test_multi_actifs.py). Les ratios sont enregistrés en décimal. La concentration vaut $\sum w_i^2$. Le CSV donne aussi le quantile à 95 % et l'erreur type de la moyenne de $R$.
 
+## 09 · Le rapport entre actifs et observations suffit-il ?
+
+L'expérience 08 suggère qu'une forte réduction des covariances aide sous faible corrélation. Les 30 tirages par scénario et les deux contrôles à 20 actifs laissent une question ouverte. Que devient ce gain quand on dispose de davantage d'observations ?
+
+On note $q=d/n$. À $q=0,1$, on dispose de dix observations par actif. À partir de $q=1$, la covariance empirique centrée est singulière car son rang ne dépasse pas $n-1$. Les contraintes de poids et la correction numérique de 08 permettent de continuer à comparer les allocations.
+
+**Protocole.** Même modèle à cinq groupes que dans 08, corrélations 0,05 entre groupes et 0,30 dans chaque groupe. On fixe les réglages avant simulation. Pour chacune des deux lois (normale et t3) et des quatre dimensions, on génère 100 échantillons indépendants avec la graine 2028. On en conserve les $n$ premières lignes pour chaque taille et on donne les mêmes lignes à chaque méthode. Les cinq rapports visés sont 0,1, 0,25, 0,5, 1 et 2. Pour 25 actifs, le dernier rapport vaut 25/12, soit environ 2,08. Le CSV donne les rapports effectifs.
+
+![À rapport fixe, la troncature seule progresse avec la dimension. À 100 actifs, la réduction des covariances aide surtout sur les fenêtres courtes.](figures/09_ratio_dimension.svg)
+
+Les deux graphiques utilisent des échelles verticales différentes. Les abscisses sont des catégories. Chaque valeur mesure le surcroît moyen de variance $R$ par rapport au portefeuille oracle. Un chiffre faible est préférable.
+
+### A · Même rapport de 0,1 sous Student t3
+
+| Actifs | Observations | Empirique | Ledoit-Wolf | T1 | T1 avec réduction de 75 % | Équipondéré |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 100 | 20,58 % | 31,17 % | 10,01 % | **7,05 %** | 54,29 % |
+| 25 | 250 | 17,14 % | 34,16 % | **8,33 %** | 13,86 % | 66,96 % |
+| 50 | 500 | 16,49 % | 33,62 % | **6,33 %** | 18,53 % | 85,93 % |
+| 100 | 1 000 | 12,61 % | 22,95 % | **3,97 %** | 17,34 % | 108,96 % |
+
+Le rapport seul ne suffit pas à choisir entre les deux troncatures. À rapport constant, la taille des groupes et la répartition des volatilités changent aussi. L'équipondération donne le même poids aux actifs très volatils et aux actifs peu volatils. Son coût élevé dépend de cette construction.
+
+### B · Même dimension de 100 actifs sous Student t3
+
+Pour chaque tirage, on soustrait le surcroît de T1 à celui de T1 avec réduction de 75 %. Un écart négatif favorise la réduction. L'intervalle à 95 % est la moyenne des écarts plus ou moins 1,96 fois leur écart-type empirique divisé par $\sqrt{100}$. Il décrit l'incertitude Monte-Carlo de chaque comparaison prise séparément.
+
+| Observations | Rapport | T1 | T1 avec réduction | Écart en points | Intervalle en points |
+|---:|---:|---:|---:|---:|---:|
+| 1 000 | 0,10 | 3,97 % | 17,34 % | +13,37 | +13,13 à +13,61 |
+| 400 | 0,25 | 10,50 % | 19,98 % | +9,49 | +9,06 à +9,91 |
+| 200 | 0,50 | 22,21 % | 23,50 % | +1,29 | +0,44 à +2,15 |
+| 100 | 1,00 | 43,74 % | 29,28 % | −14,46 | −16,31 à −12,61 |
+| 50 | 2,00 | 82,61 % | 37,64 % | −44,97 | −49,28 à −40,65 |
+
+Les écarts sont calculés avant arrondi. Sous la normale, à 100 actifs, le signe change aussi entre 200 observations (+4,43 points) et 100 observations (−9,06 points). Une hypothèse est que la réduction limite le bruit quand les observations sont rares, mais efface des dépendances utiles quand elles sont abondantes. Cette grille ne permet pas de fixer un seuil universel.
+
+### C · Peut-on corriger la variance sans toucher aux poids ?
+
+On multiplie T1 par la trace vraie divisée par sa trace estimée. La trace est la somme des variances individuelles. Ce témoin utilise une information disponible uniquement en simulation.
+
+| Student t3, 100 actifs | Biais T1 | Biais après correction | Surcroît commun |
+|---|---:|---:|---:|
+| 1 000 observations | −63,78 % | −12,52 % | 3,97 % |
+| 50 observations | −91,97 % | −80,89 % | 82,61 % |
+
+À 50 observations, même connaître la somme exacte des variances laisse un biais important. Il faudra étudier les dépendances et l'effet du choix des poids sur les mêmes données. Sur les 40 scénarios, le surcroît moyen change de moins de 0,00001 point après correction. Les écarts numériques les plus grands apparaissent sur des matrices singulières.
+
+**Contrôles numériques.** On calcule les poids de paires dans une matrice de taille $n\times n$. Son laplacien $L$ contient les sommes de poids sur la diagonale et les poids opposés ailleurs. La troncature vaut $X^\top L X/[n(n-1)]$. À 1 000 observations et 100 actifs, le pic tracé pour cette fonction est de 23,66 Mio sur la machine de test, contre 381 Mio théoriques pour les seuls vecteurs de différences. Cette mesure exclut la mémoire du reste du processus. Un cas à 10 actifs et 5 observations faisait cycler le solveur de 08. En cas de cycle, on avance désormais jusqu'au premier poids nul avant de retirer un actif. Un test rejoue le tirage.
+
+[Code de 09](../experiences/09_ratio_dimension.py) · [240 résultats](09_ratio_dimension.csv) · [Tests](../tests/test_ratio_dimension.py). Les intervalles du CSV sont en unités décimales, avec l'empirique puis T1 comme références. L'équipondération ne prévoit aucune variance, sa colonne de biais reste vide.
+
 ## Décision pour la suite
 
-La grille explore des configurations choisies sur simulations. Les 30 tirages procurent une première indication et les 200 nouveaux tirages couvrent seulement deux cas. Aucun réglage universel ne se dégage. Il manque encore une validation chronologique, le turnover et les coûts pour juger une allocation réelle.
+**10 · Structures de dépendance.** Garder 100 actifs et comparer 100 et 200 observations de part et d'autre du changement de classement. Faire varier la corrélation entre groupes à volatilités fixées, puis comparer aux témoins diagonal et à corrélation uniforme. Vérifier si le gain de la réduction dépend des groupes eux-mêmes.
 
-**09 · Isoler l'effet de $d/n$.** Fixer la structure des groupes et comparer plusieurs couples à rapport identique, puis faire varier $n$ à $d$ fixé. Ajouter deux témoins, l'équipondération et une covariance remise à l'échelle par la trace vraie uniquement comme diagnostic de simulation. Comparer les écarts de risque tirage par tirage avec leur incertitude. Mesurer la mémoire avant d'élargir la grille car les différences par paires occupent un espace proportionnel à $n^2d$.
+En fin de série, reprendre les expériences les plus instructives dans des notebooks. Alterner question, formule, cellule de calcul, graphique et interprétation, en réutilisant les modules testés.
 
 Les étapes suivantes porteront sur les structures de dépendance, les chocs, les méthodes alternatives, la calibration sur données passées et les changements de régime avant le portefeuille multi-allocatif. Pour chaque étape, consigner la question, le témoin, les paramètres, les résultats, les limites et la décision suivante.
 
@@ -111,5 +163,7 @@ python -m experiences.05_borne_mom
 python scripts/graphiques_sensibilite.py
 python scripts/graphiques_troncature.py
 python -m experiences.08_multi_actifs
+python -m experiences.09_ratio_dimension
+python scripts/graphique_ratio.py
 python -m unittest discover -s tests
 ~~~

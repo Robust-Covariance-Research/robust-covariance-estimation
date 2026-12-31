@@ -41,6 +41,32 @@ def poids(s):
         if w @ g - g.min() < 1e-9:
             return w
         actif[g.argmin()] = True
+    return _poids_pas_limite(a)
+
+
+def _poids_pas_limite(a):
+    """En cas de cycle, avancer jusqu'au premier poids nul en restant admissible."""
+    d = len(a)
+    w = np.full(d, 1/d)
+    actif = np.ones(d, dtype=bool)
+    for _ in range(10*d):
+        cible = np.zeros(d)
+        cible[actif] = np.linalg.solve(a[np.ix_(actif, actif)], np.ones(actif.sum()))
+        cible /= cible.sum()
+        negatif = cible < 0
+        if negatif.any():
+            pas = np.full(d, np.inf)
+            pas[negatif] = w[negatif] / (w[negatif] - cible[negatif])
+            i = pas.argmin()
+            w += pas[i] * (cible - w)
+            w[i] = 0
+            actif[i] = False
+            continue
+        w = cible
+        g = a @ w
+        if w @ g - g.min() < 1e-9:
+            return w
+        actif[g.argmin()] = True
     raise ArithmeticError("Optimum non vérifié")
 
 
